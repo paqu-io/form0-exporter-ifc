@@ -1,0 +1,58 @@
+{
+  "name": "form0-exporter-ifc",
+  "version": "0.1.0",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/"
+  },
+  "description": "Export BuildingPlan geometry from the form0 open-source ecosystem to IFC4 and IFC2x3.",
+  "type": "module",
+  "exports": "./src/index.js",
+  "files": [
+    "src",
+    "SECURITY.md"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "format": "prettier --write \"src/**/*.js\" \"tests/**/*.js\" \"scripts/**/*.mjs\" package.json README.md SECURITY.md SUPPORT.md CONTRIBUTING.md .github/workflows/ci.yml .github/workflows/publish.yml",
+    "format:check": "prettier --check \"src/**/*.js\" \"tests/**/*.js\" \"scripts/**/*.mjs\" package.json README.md SECURITY.md SUPPORT.md CONTRIBUTING.md .github/workflows/ci.yml .github/workflows/publish.yml",
+    "package:check": "node scripts/check-package-contents.mjs",
+    "security:audit:prod": "npm audit --omit=dev --omit=peer --audit-level=high",
+    "check": "npm run format:check && npm test",
+    "release:check": "npm run check && npm run security:audit:prod && npm run package:check"
+  },
+  "keywords": [
+    "form0",
+    "paqu-io",
+    "ifc",
+    "ifc4",
+    "ifc2x3",
+    "openbim",
+    "building-plan",
+    "bim"
+  ],
+  "author": "paqu technologies <hello@paqu.io> (https://paqu.io/)",
+  "contributors": [
+    {
+      "name": "aragornii"
+    }
+  ],
+  "license": "MIT",
+  "funding": "https://opencollective.com/form0",
+  "dependencies": {
+    "polygon-clipping": "^0.15.7"
+  },
+  "devDependencies": {
+    "prettier": "^3.5.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/paqu-io/form0-exporter-ifc.git"
+  },
+  "bugs": {
+    "url": "https://github.com/paqu-io/form0-exporter-ifc/issues"
+  },
+  "homepage": "https://form0.dev"
+}
