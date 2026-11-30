@@ -107,6 +107,10 @@ and publishes the package using the repository's `NPM_TOKEN`. Prereleases use th
 
 See [Support](./SUPPORT.md), [Contributing](./CONTRIBUTING.md), and [Security](./SECURITY.md).
 
+If you find form0 ecosystem useful, a ⭐ on GitHub or a mention
+in your project would be greatly appreciated.
+It helps others discover the project!
+
 ## 📄 License
 
 [MIT](./LICENSE)
