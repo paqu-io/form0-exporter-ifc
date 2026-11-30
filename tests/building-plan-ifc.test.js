@@ -265,6 +265,7 @@ test('an end-to-face T-junction and a diagonal wall keep their exact solid geome
   const rectangular = convertBuildingPlanToIfc(plan, options);
   assert.equal(rectangular.ifc.match(/=IFCWALLSTANDARDCASE\(/g).length, 3);
   assert.deepEqual(rectangular.diagnostics, []);
+  assert.doesNotMatch(rectangular.ifc, /=IFCRELCONNECTSPATHELEMENTS\(/);
 
   const mitre = 0.1 * (Math.SQRT2 - 1);
   const outer = point(4 + mitre, 0.1);
@@ -274,10 +275,19 @@ test('an end-to-face T-junction and a diagonal wall keep their exact solid geome
   diagonal.footprints[0][0] = outer;
   diagonal.footprints[0][3] = inner;
   const angledCut = convertBuildingPlanToIfc(plan, options);
-  assert.equal(angledCut.ifc.match(/=IFCWALLSTANDARDCASE\(/g).length, 1);
-  assert.equal(angledCut.ifc.match(/=IFCWALL\(/g).length, 2);
+  assert.equal(angledCut.ifc.match(/=IFCWALLSTANDARDCASE\(/g).length, 3);
+  assert.match(angledCut.ifc, /=IFCRELCONNECTSPATHELEMENTS\([^\n]*\.ATSTART\.,\.ATEND\.\);/);
+  assert.deepEqual(convertBuildingPlanToIfc(fullFixture(plan), options), angledCut);
+  assert.doesNotMatch(convertBuildingPlanToIfc(plan).ifc, /=IFCRELCONNECTSPATHELEMENTS\(/);
+
+  plan.floors[0].walls.push(
+    wall('Third wall', point(4, 0.1), point(4, 1), [box(3.9, 0.1, 4.1, 1)])
+  );
+  const multiWall = convertBuildingPlanToIfc(plan, options);
+  assert.doesNotMatch(multiWall.ifc, /=IFCRELCONNECTSPATHELEMENTS\(/);
+  assert.equal(multiWall.ifc.match(/=IFCWALL\(/g).length, 2);
   assert.deepEqual(
-    angledCut.diagnostics.map(({ code, path }) => [code, path.at(-1)]),
+    multiWall.diagnostics.map(({ code, path }) => [code, path.at(-1)]),
     [
       ['wall_shape_fallback', 'Crossbar'],
       ['wall_shape_fallback', 'Diagonal'],

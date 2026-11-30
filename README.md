@@ -77,10 +77,12 @@ nominal door or window panel depths. Full-span, full-width wall beams follow the
 footprints around corners. Hosted apertures cut through overlapping wall beams at their
 recorded position and height.
 
-For IFC2x3, eligible rectangular walls use `IfcWallStandardCase` with the actual body span. The
-survey axis length is retained in `Form0_WallSurvey.SurveyAxisLength` when that span differs.
-Other wall profiles retain their solids as `IfcWall` and produce a diagnostic. Native wall
-editing in a receiving app depends on its importer and the wall representation.
+For IFC2x3, eligible rectangular walls use `IfcWallStandardCase` with the actual body span. An
+isolated pair of equal-height, equal-thickness walls with matching mitred ends can also use
+`IfcWallStandardCase` with an explicit path connection. The survey axis length is retained in
+`Form0_WallSurvey.SurveyAxisLength` when that span differs. Other wall profiles retain their solids
+as `IfcWall` and produce a diagnostic. Native wall editing in a receiving app depends on its
+importer and the wall representation.
 
 The shared-wall IFC2x3 fixture has been tested with native wall and hosted-door edits in
 Revit 2023.1. The IFC4 fixture has been tested in BIMCraft. More detailed results depend on

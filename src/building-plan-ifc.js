@@ -1,6 +1,7 @@
 import polygonClipping from 'polygon-clipping';
 import { readPlan } from './plan-input.js';
 import { createStepFile, enumeration, list, literal, real } from './step-file.js';
+import { findWallMitres } from './wall-mitres.js';
 
 const EPSILON = 1e-7;
 const nominalFillDepth = 0.04;
@@ -62,6 +63,27 @@ function standardWallSpan(footprint, thickness) {
   const end = Math.max(...x);
   const box = rectangle(start, -thickness / 2, end, thickness / 2);
   return area(polygonClipping.xor(footprint, box)) < 1e-8 ? [start, end] : null;
+}
+
+function prepareWall(wall) {
+  const frame = lineFrame(wall.axis?.start, wall.axis?.end);
+  if (!frame || !positive(wall.height, wall.thickness)) {
+    return {
+      wall,
+      problem: [
+        'missing_wall_geometry',
+        'Skipped wall without a usable axis, height, or thickness.',
+      ],
+    };
+  }
+  const footprint = unionFootprints(wall.footprints ?? [], frame.local);
+  if (!positive(area(footprint))) {
+    return {
+      wall,
+      problem: ['missing_wall_footprint', 'Skipped wall without a usable solid footprint.'],
+    };
+  }
+  return { wall, frame, footprint };
 }
 
 function wallBeamGeometry(beam, polygons, openings) {
@@ -186,24 +208,19 @@ export function convertBuildingPlanToIfc(input, { schema = 'IFC4' } = {}) {
     const spaces = [];
     const walls = new Map();
 
-    for (const wall of floor.walls) {
+    const wallGeometry = floor.walls.map(prepareWall);
+    const mitres = legacy ? findWallMitres(wallGeometry, EPSILON) : null;
+    for (const { wall, frame, footprint, problem } of wallGeometry) {
       const wallKey = [...floorKey, 'wall', wall.id];
-      const frame = lineFrame(wall.axis?.start, wall.axis?.end);
-      if (!frame || !positive(wall.height, wall.thickness)) {
-        report(
-          'missing_wall_geometry',
-          wallKey,
-          'Skipped wall without a usable axis, height, or thickness.'
-        );
-        continue;
-      }
-      const footprint = unionFootprints(wall.footprints ?? [], frame.local);
-      if (!positive(area(footprint))) {
-        report('missing_wall_footprint', wallKey, 'Skipped wall without a usable solid footprint.');
+      if (problem) {
+        const [code, message] = problem;
+        report(code, wallKey, message);
         continue;
       }
 
-      const span = legacy ? standardWallSpan(footprint, wall.thickness) : null;
+      const span = legacy
+        ? (mitres.spans.get(wall.id) ?? standardWallSpan(footprint, wall.thickness))
+        : null;
       const wallPlacement = ifc.place(placement, [...frame.origin, 0], frame.heading);
       const representation = ifc.shape(
         ifc.body(footprint, wall.height),
@@ -261,6 +278,20 @@ export function convertBuildingPlanToIfc(input, { schema = 'IFC4' } = {}) {
           }
         }
       }
+    }
+
+    for (const [a, b] of mitres?.connections ?? []) {
+      relationship(
+        'IfcRelConnectsPathElements',
+        [...floorKey, 'mitre', ...[a.wall.id, b.wall.id].sort()],
+        '$',
+        walls.get(a.wall.id).ref,
+        walls.get(b.wall.id).ref,
+        '(0)',
+        '(0)',
+        enumeration(b.type),
+        enumeration(a.type)
+      );
     }
 
     for (const room of floor.rooms) {
