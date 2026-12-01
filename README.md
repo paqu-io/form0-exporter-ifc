@@ -16,6 +16,7 @@
   <a href="https://docs.form0.dev"><img alt="Documentation" src="https://img.shields.io/badge/docs-docs.form0.dev-2563eb"></a>
   <a href="https://form0.dev"><img alt="Website" src="https://img.shields.io/badge/site-form0.dev-0f172a"></a>
   <img alt="npm last update" src="https://img.shields.io/npm/last-update/form0-exporter-ifc">
+  <a href="https://socket.dev/npm/package/form0-exporter-ifc"><img alt="Socket" src="https://socket.dev/api/badge/npm/package/form0-exporter-ifc"></a>
 </p>
 
 > [!NOTE]
